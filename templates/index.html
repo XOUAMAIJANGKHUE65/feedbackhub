@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中文书店 - ຮ້ານຂາຍປຶ້ມຮຽນພາສາຈີນ HSK 1-6</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <!-- ແຖບເມນູດ້ານເທິງ (Navbar) -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="{{ url_for('home') }}" class="brand">
+        <span class="brand-icon">📚</span>
+        <div>
+          <span class="brand-name">中文书店</span>
+          <span class="brand-sub">HSK Digital Bookstore</span>
+        </div>
+      </a>
+      <div class="nav-links">
+        <a href="#catalog" class="nav-link">ລາຍການປຶ້ມ</a>
+        <a href="{{ url_for('admin') }}" class="btn-admin">⚙️ Admin</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ສ່ວນຫົວຂໍ້ຫຼັກ (Hero Section) -->
+  <section class="hero">
+    <div class="container hero-content">
+      <span class="hero-badge">✨ ໄຟລ໌ PDF ຄົມຊັດ • ດາວໂຫຼດໄດ້ທັນທີຫຼັງຢືນຢັນ</span>
+      <h1>ຄັງປຶ້ມຮຽນພາສາຈີນ <span>HSK 1 – 6</span> ຄົບຊຸດ</h1>
+      <p>ລວມປຶ້ມແບບຮຽນ Standard Course ແລະ Textbook ຄົບທຸກລະດັບ ຕັ້ງແຕ່ພື້ນຖານຈົນເຖິງລະດັບສູງ ພ້ອມສົ່ງໄຟລ໌ PDF ຄຸນນະພາບສູງໃຫ້ທ່ານຮຽນໄດ້ທຸກທີ່ທຸກເວລາ.</p>
+      
+    <!-- ຊ່ອງຄົ້ນຫາ ແລະ ປຸ່ມກັ່ນຕອງແບບລະອຽດ -->
+      <div class="filter-bar" id="catalog">
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="text" id="searchInput" placeholder="ພິມຄົ້ນຫາ ເຊັ່ນ: 4A, 5B, Standard, ຊຸດໃໝ່...">
+        </div>
+        <div class="filter-tabs">
+          <button class="tab-btn active" data-filter="all">ທັງໝົດ ({{ books|length }})</button>
+          <button class="tab-btn" data-filter="hsk3">✨ ຊຸດໃໝ່ HSK 3.0 (1-4B)</button>
+          <button class="tab-btn" data-filter="textbook">📘 ຊຸດ Textbook (1-6B)</button>
+          <button class="tab-btn" data-filter="1">HSK 1</button>
+          <button class="tab-btn" data-filter="2">HSK 2</button>
+          <button class="tab-btn" data-filter="3">HSK 3</button>
+          <button class="tab-btn" data-filter="4">HSK 4 (A/B)</button>
+          <button class="tab-btn" data-filter="5">HSK 5 (A/B)</button>
+          <button class="tab-btn" data-filter="6">HSK 6 (A/B)</button>
+        </div>
+      </div>
+      <!-- ໝວດທີ 1: ຊຸດເກົ່າ HSK 1 - 6B -->
+      <div class="category-section" id="sectionOld">
+        <h2 style="margin: 24px 0 14px; font-size: 20px; color: #1e293b; border-left: 4px solid #0d9488; padding-left: 12px;">
+          📘 ຊຸດມາດຕະຖານ HSK 2.0 (HSK 1 – 6B)
+        </h2>
+        <section class="books-grid">
+          {% for book in books if 'standard course' not in book.title|lower and 'ຊຸດໃໝ່' not in book.author|lower %}
+          <article class="book-card" 
+                   data-group="old"
+                   data-level="{{ book.level }}" 
+                   data-title="{{ book.title|lower }}"
+                   data-keywords="{{ (book.title ~ ' ' ~ book.author)|lower }}">
+            <div class="card-cover" data-color="{{ book.color }}">
+              <span class="badge-level">{{ book.level }}</span>
+              <h3>{{ book.title }}</h3>
+            </div>
+            <div class="card-body">
+              <p class="book-author">{{ book.author }}</p>
+              <p class="book-desc">{{ book.desc }}</p>
+              <div class="card-footer">
+                <span class="price">{{ "{:,}".format(book.price) }} ກີບ</span>
+                <button type="button" class="btn-buy" 
+                        data-id="{{ book.id }}" 
+                        data-title="{{ book.title }}" 
+                        data-price="{{ book.price }}">
+                  🛒 ຊື້ເລີຍ
+                </button>
+              </div>
+            </div>
+          </article>
+          {% endfor %}
+        </section>
+      </div>
+
+      <!-- ໝວດທີ 2: ຊຸດໃໝ່ HSK 3.0 (1 - 4B) -->
+      <div class="category-section" id="sectionNew" style="margin-top: 36px;">
+        <h2 style="margin: 24px 0 14px; font-size: 20px; color: #1e293b; border-left: 4px solid #f59e0b; padding-left: 12px;">
+          ✨ ຊຸດໃໝ່ HSK 3.0 (HSK 1 – 4B)
+        </h2>
+        <section class="books-grid">
+          {% for book in books if 'standard course' in book.title|lower or 'ຊຸດໃໝ່' in book.author|lower %}
+          <article class="book-card" 
+                   data-group="new"
+                   data-level="{{ book.level }}" 
+                   data-title="{{ book.title|lower }}"
+                   data-keywords="{{ (book.title ~ ' ' ~ book.author)|lower }}">
+            <div class="card-cover" data-color="{{ book.color }}">
+              <span class="badge-level">{{ book.level }}</span>
+              <h3>{{ book.title }}</h3>
+            </div>
+            <div class="card-body">
+              <p class="book-author">{{ book.author }}</p>
+              <p class="book-desc">{{ book.desc }}</p>
+              <div class="card-footer">
+                <span class="price">{{ "{:,}".format(book.price) }} ກີບ</span>
+                <button type="button" class="btn-buy" 
+                        data-id="{{ book.id }}" 
+                        data-title="{{ book.title }}" 
+                        data-price="{{ book.price }}">
+                  🛒 ຊື້ເລີຍ
+                </button>
+              </div>
+            </div>
+          </article>
+          {% endfor %}
+        </section>
+      </div>
+  </section>
+
+  <!-- ລາຍການປຶ້ມທັງໝົດ (Book Grid) -->
+  <main class="container main-section">
+    <div class="books-grid" id="booksGrid">
+      {% for book in books %}
+      <article class="book-card" data-level="{{ book.level }}" data-title="{{ book.title|lower }}">
+        <!-- ປົກປຶ້ມສີສັນສວຍງາມ (ແກ້ໄຂຈຸດທີ 1: ໃຊ້ data-color ແທນ style inline) -->
+        <div class="card-cover" data-color="{{ book.color }}">
+          <span class="price-tag">{{ "{:,}".format(book.price) }} LAK</span>
+          <div class="cover-center">
+            <span class="cover-sub">STANDARD EDITION</span>
+            <h2>{{ book.title.split(' ')[0] }} {{ book.title.split(' ')[1] }}</h2>
+          </div>
+          <span class="file-badge">PDF</span>
+        </div>
+
+        <!-- ລາຍລະອຽດສິນຄ້າ -->
+        <div class="card-body">
+          <h3 class="book-title">{{ book.title }}</h3>
+          <p class="book-author">{{ book.author }}</p>
+          
+          <!-- ປຸ່ມກົດ (ແກ້ໄຂຈຸດທີ 2 ແລະ 3: ໃຊ້ data-* ແທນ onclick inline) -->
+          <div class="card-actions">
+            <button type="button" class="btn-preview" 
+                    data-id="{{ book.id }}"
+                    data-title="{{ book.title }}"
+                    data-author="{{ book.author }}"
+                    data-price="{{ '{:,}'.format(book.price) }}"
+                    data-color="{{ book.color }}">
+              👁 Preview
+            </button>
+            <button type="button" class="btn-buy" 
+                    data-id="{{ book.id }}"
+                    data-title="{{ book.title }}"
+                    data-price="{{ '{:,}'.format(book.price) }}">
+              🛒 ຊື້ເລີຍ
+            </button>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </main>
+
+  <!-- ໜ້າຕ່າງສັ່ງຊື້ (Checkout Modal) -->
+  <div class="modal-overlay" id="checkoutModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>🛒 ຢືນຢັນການສັ່ງຊື້</h3>
+        <button type="button" class="close-btn" onclick="closeModals()">✕</button>
+      </div>
+      
+      <div class="order-summary">
+        <span id="modalBookTitle" class="summary-title">HSK 1 Textbook</span>
+        <span id="modalBookPrice" class="summary-price">65,000 LAK</span>
+      </div>
+
+      <!-- ຂໍ້ມູນການໂອນເງິນ + ຮູບ QR Code -->
+      <div class="payment-info" style="text-align: center;">
+        <p style="margin-bottom: 8px;"><strong>🏦 ສະແກນ QR Code ເພື່ອຊຳລະເງິນ (BCEL One)</strong></p>
+        
+        <!-- ສະແດງຮູບ QR Code ຈາກແຟ້ມ static -->
+        <
+
+<img
+    src="{{ url_for('static', filename='Saved Pictures/images/qr.jpg') }}"
+    alt="QR Code ຊຳລະເງິນ"
+    width="280"
+    style="max-width: 100%; height: auto; border-radius: 12px;"
+>
+
+>
+
+        
+        <p>ຊື່ບັນຊີ: <strong>KHUE XOUAMAIJANG</strong></p>
+        <p style="font-size: 12px; color: #64748b;">(ກະລຸນາໂອນຕາມຍອດທີ່ສະແດງ ແລະ ແນບສະລິບດ້ານລຸ່ມ)</p>
+      </div>
+
+      <form action="{{ url_for('checkout') }}" method="POST" enctype="multipart/form-data" class="checkout-form">
+        <input type="hidden" name="book_id" id="modalBookId">
+        
+        <div class="form-group">
+          <label>ຊື່ ແລະ ນາມສະກຸນຜູ້ສັ່ງຊື້ *</label>
+          <input type="text" name="customer_name" required placeholder="ປ້ອນຊື່ຂອງທ່ານ...">
+        </div>
+
+        <div class="form-group">
+          <label>ເບີໂທ / WhatsApp ສຳລັບຕິດຕໍ່ *</label>
+          <input type="text" name="contact" required placeholder="020 XXXX XXXX">
+        </div>
+
+        <div class="form-group">
+    <label>ເບີໂທລະສັບ *</label>
+    <input type="text" name="contact" required
+           placeholder="ປ້ອນເບີໂທຂອງທ່ານ...">
+</div>
+
+<div class="form-group">
+    <label>ອັບໂຫຼດຮູບສະລິບການຊຳລະເງິນ *</label>
+    <input type="file" name="slip"
+           accept="image/*" required>
+</div>
+
+<button type="submit">ຢືນຢັນການສັ່ງຊື້</button>
+</form>
+
+        <button type="submit" class="btn-submit">✅ ສົ່ງຫຼັກຖານການສັ່ງຊື້</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ໜ້າຕ່າງ Preview ລາຍລະອຽດປຶ້ມ -->
+  <div class="modal-overlay" id="previewModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>📖 ລາຍລະອຽດປຶ້ມ</h3>
+        <button type="button" class="close-btn" onclick="closeModals()">✕</button>
+      </div>
+      <div id="previewBanner" class="preview-banner">
+        <h2 id="previewTitle">HSK 1</h2>
+      </div>
+      <div class="preview-details">
+        <p><strong>ໝວດໝູ່:</strong> <span id="previewAuthor"></span></p>
+        <p><strong>ຮູບແບບໄຟລ໌:</strong> PDF ຄວາມລະອຽດສູງ (ພິມໄດ້ / ອ່ານໃນມືຖື ແລະ iPad ສະດວກ)</p>
+        <p><strong>ລາຄາ:</strong> <span id="previewPrice" class="highlight-price"></span> LAK</p>
+      </div>
+      <button type="button" id="previewBuyBtn" class="btn-submit">🛒 ສັ່ງຊື້ເຫຼັ້ມນີ້ເລີຍ</button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>© 2026 中文书店 (HSK Digital Bookstore) • ລະບົບຈຳໜ່າຍປຶ້ມຮຽນພາສາຈີນອອນລາຍ</p>
+    </div>
+  </footer>
+
+  <!-- JavaScript ຄວບຄຸມສີປົກ, ການຄົ້ນຫາ, ກັ່ນຕອງ ແລະ Modal -->
+  <script>
+    // ໃສ່ສີພື້ນຫຼັງປົກປຶ້ມຈາກ data-color
+    document.querySelectorAll('.card-cover').forEach(cover => {
+      const color = cover.dataset.color || '#0d9488';
+      cover.style.background = `linear-gradient(135deg, ${color}, #1e293b)`;
+    });
+
+    // ລະບົບກັ່ນຕອງປຸ່ມ Tab ແລະ ຄົ້ນຫາ
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const cards = document.querySelectorAll('.book-card');
+    const searchInput = document.getElementById('searchInput');
+
+    // === ວາງແທນທີ່ບ່ອນນີ້ (ລຶບ function filterBooks ເກົ່າອອກ ແລ້ວວາງອັນໃໝ່ໃສ່) ===
+    function filterBooks() {
+      const activeFilter = document.querySelector('.tab-btn.active').dataset.filter;
+      const keyword = searchInput.value.toLowerCase().trim();
+
+      cards.forEach(card => {
+        const title = card.dataset.title;
+        const keywords = card.dataset.keywords;
+
+        let matchTab = false;
+        if (activeFilter === 'all') {
+          matchTab = true;
+        } else if (activeFilter === 'hsk3') {
+          // ກັ່ນຕອງສະເພາະຊຸດໃໝ່ HSK 3.0 (Standard Course 1 - 4B)
+          matchTab = keywords.includes('standard course') || keywords.includes('ຊຸດໃໝ່');
+        } else if (activeFilter === 'textbook') {
+          // ກັ່ນຕອງສະເພາະຊຸດ Textbook (1 - 6B)
+          matchTab = keywords.includes('textbook') || keywords.includes('标准教程');
+        } else {
+          // ກັ່ນຕອງຕາມລະດັບ HSK 1 ຫາ 6
+          matchTab = title.includes(activeFilter);
+        }
+
+        const matchSearch = keywords.includes(keyword);
+        card.style.display = (matchTab && matchSearch) ? 'flex' : 'none';
+      });
+    }
+    // === ຈົບບ່ອນວາງ ===
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        filterBooks();
+      });
+    });
+
+    searchInput.addEventListener('input', filterBooks);
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        filterBooks();
+      });
+    });
+
+    searchInput.addEventListener('input', filterBooks);
+
+    // ຜູກເຫດການກົດປຸ່ມ Preview
+    document.querySelectorAll('.btn-preview').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const { id, title, author, price, color } = btn.dataset;
+        openPreview(title, author, price, color, id);
+      });
+    });
+
+    // ຜູກເຫດການກົດປຸ່ມ ຊື້ເລີຍ
+    document.querySelectorAll('.btn-buy').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const { id, title, price } = btn.dataset;
+        openCheckout(id, title, price);
+      });
+    });
+
+    // ລະບົບເປີດ-ປິດ Modal
+    function openCheckout(id, title, price) {
+      closeModals();
+      document.getElementById('modalBookId').value = id;
+      document.getElementById('modalBookTitle').textContent = title;
+      document.getElementById('modalBookPrice').textContent = price + ' LAK';
+      document.getElementById('checkoutModal').classList.add('active');
+    }
+
+    function openPreview(title, author, price, color, id) {
+      closeModals();
+      document.getElementById('previewTitle').textContent = title;
+      document.getElementById('previewAuthor').textContent = author;
+      document.getElementById('previewPrice').textContent = price;
+      document.getElementById('previewBanner').style.background = `linear-gradient(135deg, ${color}, #1e293b)`;
+      document.getElementById('previewBuyBtn').onclick = () => openCheckout(id, title, price);
+      document.getElementById('previewModal').classList.add('active');
+    }
+
+    function closeModals() {
+      document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+    }
+
+    window.onclick = function(e) {
+      if (e.target.classList.contains('modal-overlay')) closeModals();
+    };
+    function filterBooks() {
+      const activeFilter = document.querySelector('.tab-btn.active').dataset.filter;
+      const keyword = searchInput.value.toLowerCase().trim();
+
+      cards.forEach(card => {
+        const title = card.dataset.title;
+        const keywords = card.dataset.keywords;
+        const group = card.dataset.group;
+
+        let matchTab = false;
+        if (activeFilter === 'all') {
+          matchTab = true;
+        } else if (activeFilter === 'hsk3') {
+          matchTab = (group === 'new');
+        } else if (activeFilter === 'textbook') {
+          matchTab = (group === 'old');
+        } else {
+          matchTab = title.includes(activeFilter);
+        }
+
+        const matchSearch = keywords.includes(keyword);
+        card.style.display = (matchTab && matchSearch) ? 'flex' : 'none';
+      });
+
+      // ເຊື່ອງຫົວຂໍ້ໝວດໝູ່ ຖ້າບໍ່ມີປຶ້ມສະແດງຢູ່ໃນໝວດນັ້ນ
+      ['sectionOld', 'sectionNew'].forEach(secId => {
+        const section = document.getElementById(secId);
+        if (section) {
+          const visibleCards = Array.from(section.querySelectorAll('.book-card'))
+                                    .filter(c => c.style.display !== 'none');
+          section.style.display = visibleCards.length > 0 ? 'block' : 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

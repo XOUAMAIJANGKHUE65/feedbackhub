@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - ຈັດການຄຳສັ່ງຊື້ | 中文书店</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .admin-main {
+      padding: 36px 20px 60px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-title {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .stat-value {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .table-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .table-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .table-responsive {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 14px;
+    }
+    th {
+      background: #f8fafc;
+      padding: 14px 18px;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:hover {
+      background: #f8fafc;
+    }
+    .status-pill {
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .pill-pending {
+      background: #fef3c7;
+      color: #b45309;
+    }
+    .pill-approved {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    .btn-view-slip {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-approve {
+      background: #0d9488;
+      color: #ffffff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-approve:hover {
+      background: #0f766e;
+    }
+    .btn-link-order {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="{{ url_for('home') }}" class="brand">
+        <span class="brand-icon">⚙️</span>
+        <div>
+          <span class="brand-name">Admin Dashboard</span>
+          <span class="brand-sub">ລະບົບຈັດການຄຳສັ່ງຊື້ 中文书店</span>
+        </div>
+      </a>
+      <a href="{{ url_for('home') }}" class="btn-admin">🏠 ໄປໜ້າຮ້ານ</a>
+    </div>
+  </header>
+
+  <main class="container admin-main">
+    <!-- ສະຫຼຸບຍອດຂາຍ -->
+    {% set total_orders = orders|length %}
+    {% set pending_orders = orders|selectattr('status', 'equalto', 'pending')|list|length %}
+    {% set approved_list = orders|selectattr('status', 'equalto', 'approved')|list %}
+    {% set total_revenue = approved_list|sum(attribute='price') %}
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-title">📦 ຄຳສັ່ງຊື້ທັງໝົດ</div>
+        <div class="stat-value">{{ total_orders }} ລາຍການ</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-title">⏳ ລໍຖ້າກວດສອບ</div>
+        <div class="stat-value" style="color: #d97706;">{{ pending_orders }} ລາຍການ</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-title">💰 ຍອດຂາຍທີ່ອະນຸມັດແລ້ວ</div>
+        <div class="stat-value" style="color: #059669;">{{ "{:,}".format(total_revenue) }} LAK</div>
+      </div>
+    </div>
+
+    <!-- ຕາຕະລາງລາຍການສັ່ງຊື້ -->
+    <div class="table-card">
+      <div class="table-header">
+        <h3>📋 ລາຍການສັ່ງຊື້ລ່າສຸດ</h3>
+        <button type="button" class="btn-view-slip" onclick="window.location.reload()">🔄 ໂຫຼດຂໍ້ມູນໃໝ່</button>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>ລະຫັດ</th>
+              <th>ລູກຄ້າ / ຕິດຕໍ່</th>
+              <th>ປຶ້ມທີ່ສັ່ງຊື້</th>
+              <th>ລາຄາ</th>
+              <th>ສະລິບໂອນເງິນ</th>
+              <th>ສະຖານະ</th>
+              <th>ຈັດການ</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+            <tr>
+              <td>
+                <a href="{{ url_for('order_status', order_id=order['id']) }}" target="_blank" class="btn-link-order">
+                  #{{ order['id'] }}
+                </a>
+              </td>
+              <td>
+                <strong>{{ order['customer_name'] }}</strong><br>
+                <span style="font-size: 12px; color: var(--text-muted);">{{ order['contact'] }}</span>
+              </td>
+              <td><strong>{{ order['book_title'] }}</strong></td>
+              <td style="font-weight: 700;">{{ "{:,}".format(order['price']) }} LAK</td>
+              <td>
+                {% if order['slip_filename'] %}
+                  <button type="button" class="btn-view-slip" 
+                          data-slip="{{ url_for('view_slip', filename=order['slip_filename']) }}"
+                          onclick="openSlipModal(this.dataset.slip)">
+                    🖼️ ເບິ່ງສະລິບ
+                  </button>
+                {% else %}
+                  <span style="color: var(--text-muted); font-size: 12px;">ບໍ່ມີສະລິບ</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if order['status'] == 'approved' %}
+                  <span class="status-pill pill-approved">✅ ອະນຸມັດແລ້ວ</span>
+                {% else %}
+                  <span class="status-pill pill-pending">⏳ ລໍຖ້າກວດສອບ</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if order['status'] != 'approved' %}
+                  <form action="{{ url_for('approve_order', order_id=order['id']) }}" method="POST" style="margin:0;">
+                    <button type="submit" class="btn-approve" data-id="{{ order['id'] }}">
+                      ✅ ອະນຸມັດ
+                    </button>
+                      ✅ ອະນຸມັດ
+                    </button>
+                  </form>
+                {% else %}
+                  <span style="font-size: 12px; color: var(--text-muted);">ສຳເລັດ</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 30px; color: var(--text-muted);">
+                ຍັງບໍ່ມີລາຍການສັ່ງຊື້ເທື່ອ
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal ເບິ່ງຮູບສະລິບ -->
+  <div class="modal-overlay" id="slipModal">
+    <div class="modal-box" style="text-align: center;">
+      <div class="modal-header">
+        <h3>🧾 ຫຼັກຖານການໂອນເງິນ</h3>
+        <button type="button" class="close-btn" onclick="closeSlipModal()">✕</button>
+      </div>
+      <img id="slipModalImg" src="" alt="Slip" style="max-width: 100%; max-height: 70vh; border-radius: 12px; border: 1px solid var(--border);">
+    </div>
+  </div>
+
+  <script>
+    // ຢືນຢັນກ່ອນກົດປຸ່ມ ອະນຸມັດ (ແກ້ບັນຫາຂີດສີແດງ)
+    document.querySelectorAll('.btn-approve').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const orderId = btn.dataset.id;
+        if (!confirm('ຢືນຢັນການອະນຸມັດຄຳສັ່ງຊື້ #' + orderId + '?')) {
+          e.preventDefault();
+        }
+      });
+    });
+
+    function openSlipModal(imgUrl) {
+      document.getElementById('slipModalImg').src = imgUrl;
+      document.getElementById('slipModal').classList.add('active');
+    }
+
+    function closeSlipModal() {
+      document.getElementById('slipModal').classList.remove('active');
+    }
+
+    window.onclick = function(e) {
+      if (e.target.id === 'slipModal') closeSlipModal();
+    };
+  </script>

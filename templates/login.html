@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ເຂົ້າສູ່ລະບົບ Admin</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .login-box {
+      max-width: 400px;
+      margin: 80px auto;
+      background: #ffffff;
+      padding: 28px;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    .login-box h2 {
+      margin-top: 0;
+      margin-bottom: 16px;
+      font-size: 20px;
+      color: #0f172a;
+      text-align: center;
+    }
+    .login-box input[type="password"] {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+      margin-bottom: 14px;
+      box-sizing: border-box;
+    }
+    .login-box button {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      background: #0d9488;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .error-msg {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 14px;
+      font-size: 14px;
+      color: #475569;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-box">
+    <h2>🔐 ເຂົ້າສູ່ລະບົບ Admin</h2>
+
+    {% if error %}
+      <div class="error-msg">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('admin_login') }}">
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <label for="password">ລະຫັດຜ່ານ Admin:</label>
+      <input type="password" id="password" name="password" placeholder="ປ້ອນລະຫັດຜ່ານ..." required autofocus>
+      <button type="submit">ເຂົ້າສູ່ລະບົບ</button>
+    </form>
+
+    <a class="back-link" href="{{ url_for('home') }}">← ກັບໄປໜ້າຮ້ານ</a>
+  </div>
+</body>
+</html>
