@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <style>
     .order-container {
-      max-width: 560px;
+      max-width: 600px;
       margin: 40px auto;
       padding: 0 20px;
     }
@@ -72,12 +72,13 @@
       background: #f8fafc;
       border-radius: 14px;
       padding: 16px 20px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       border: 1px solid var(--border);
     }
     .detail-row {
       display: flex;
       justify-content: space-between;
+      gap: 12px;
       padding: 8px 0;
       border-bottom: 1px dashed #e2e8f0;
       font-size: 14px;
@@ -87,10 +88,35 @@
     }
     .detail-label {
       color: var(--text-muted);
+      white-space: nowrap;
     }
     .detail-val {
       font-weight: 700;
       color: var(--text-main);
+      text-align: right;
+    }
+    .msg-box {
+      text-align: left;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid #2563eb;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+    }
+    .msg-box h4 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: #1e40af;
+    }
+    .msg-entry {
+      font-size: 13px;
+      color: #1e293b;
+      padding: 6px 0;
+      border-bottom: 1px dashed #dbeafe;
+    }
+    .msg-entry:last-child {
+      border-bottom: none;
     }
     .btn-download {
       display: flex;
@@ -107,9 +133,21 @@
       font-size: 16px;
       margin-bottom: 12px;
       transition: 0.2s;
+      box-sizing: border-box;
     }
     .btn-download:hover {
       background: #047857;
+    }
+    .btn-inbox {
+      display: inline-block;
+      background: #f1f5f9;
+      color: #1e293b;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
     }
     .btn-home {
       display: inline-block;
@@ -131,6 +169,7 @@
   </style>
 </head>
 <body>
+  {% set fmt = order['item_format'] if 'item_format' in order.keys() and order['item_format'] else 'pdf' %}
 
   <header class="navbar">
     <div class="container nav-content">
@@ -138,51 +177,54 @@
         <span class="brand-icon">📚</span>
         <div>
           <span class="brand-name">中文书店</span>
-          <span class="brand-sub">HSK Digital Bookstore</span>
+          <span class="brand-sub">HSK Digital & Book Store • ລາວ</span>
         </div>
       </a>
-      <a href="{{ url_for('home') }}" class="btn-admin">← ກັບໜ້າຫຼັກ</a>
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <a href="{{ url_for('customer_messages', contact=order['contact']) }}" class="btn-admin">💬 ຂໍ້ຄວາມຂອງຂ້ອຍ</a>
+        <a href="{{ url_for('home') }}" class="btn-admin">← ກັບໜ້າຫຼັກ</a>
+      </div>
     </div>
   </header>
 
   <main class="order-container">
     <div class="status-card">
-      {% if order['status'] == 'approved' %}
+      {% if fmt == 'pdf' and order['status'] == 'approved' %}
+        <span class="status-icon">🎉</span><br>
+        <span class="badge-approved">✅ ຊຳລະເງິນສຳເລັດ • ພ້ອມດາວໂຫຼດ PDF ທັນທີ</span>
+        <h2>ດາວໂຫຼດໄຟລ໌ PDF ໄດ້ເລີຍ!</h2>
+        <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 16px;">
+          ຂອບໃຈທີ່ອຸດໜູນ ທ່ານສາມາດກົດປຸ່ມດ້ານລຸ່ມເພື່ອດາວໂຫຼດໄຟລ໌ PDF ໄດ້ທັນທີ.
+        </p>
+      {% elif fmt == 'book' %}
+        <span class="status-icon">📚</span><br>
+        <span class="badge-pending">📍 ສັ່ງຊື້ປຶ້ມເຫຼັ້ມ • ຮັບທີ່ {{ order['branch'] or 'ສາຂາອານຸສິດ' }}</span>
+        <h2>ໄດ້ຮັບຄຳສັ່ງຊື້ປຶ້ມເຫຼັ້ມແລ້ວ</h2>
+        <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 16px;">
+          ຂໍ້ຄວາມແຈ້ງເຕືອນຖືກສົ່ງໄປຫາລະບົບຮ້ານ ແລະ ກ່ອງຂໍ້ຄວາມຂອງທ່ານແລ້ວ.
+        </p>
+      {% elif order['status'] == 'approved' %}
         <span class="status-icon">🎉</span><br>
         <span class="badge-approved">✅ ຢືນຢັນການຊຳລະເງິນສຳເລັດແລ້ວ</span>
-        <h2>ພ້ອມດາວໂຫຼດປຶ້ມແລ້ວ!</h2>
-        <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 16px;">ຂອບໃຈທີ່ອຸດໜູນ ທ່ານສາມາດກົດປຸ່ມດ້ານລຸ່ມເພື່ອດາວໂຫຼດໄຟລ໌ PDF ໄດ້ເລີຍ.</p>
-      
+        <h2>ອະນຸມັດຄຳສັ່ງຊື້ແລ້ວ!</h2>
       {% else %}
         <span class="status-icon">⏳</span><br>
         <span class="badge-pending">⏳ ກຳລັງລໍຖ້າແອັດມິນກວດສອບສະລິບ</span>
-
         <h2>ໄດ້ຮັບຄຳສັ່ງຊື້ຂອງທ່ານແລ້ວ</h2>
-
         <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 16px;">
-          ກະລຸນາລໍຖ້າແອັດມິນກວດສອບຍອດໂອນສັກຄູ່
-          (ໜ້ານີ້ຈະອັບເດດອັດຕະໂນມັດ).
+          ກະລຸນາລໍຖ້າແອັດມິນກວດສອບຍອດໂອນສັກຄູ່ (ໜ້ານີ້ຈະອັບເດດອັດຕະໂນມັດ).
         </p>
-
-   <!-- ສ່ວນຊຳລະເງິນຜ່ານ QR -->
-<div class="payment-section">
-
-    <h2>ຊຳລະເງິນຜ່ານ LAO QR</h2>
-
-    <p>ກະລຸນາສະແກນ QR Code ນີ້ເພື່ອຊຳລະເງິນ.</p>
-
-    <img
-        src="{{ url_for('static', filename='Saved Pictures/images/qr.jpg') }}"
-        alt="QR Code ສຳລັບຊຳລະເງິນ"
-        width="280"
-    >
-
-    <p>ຊື່ບັນຊີ: KHUE XOUAMAIJANG MR</p>
-
-    <p>ຫຼັງຈາກຊຳລະເງິນແລ້ວ ກະລຸນາອັບໂຫຼດຮູບສະລິບການຊຳລະເງິນ.</p>
-
-</div>
-
+        <div class="payment-section">
+          <h3>ຊຳລະເງິນຜ່ານ LAO QR</h3>
+          <p>ກະລຸນາສະແກນ QR Code ນີ້ເພື່ອຊຳລະເງິນ.</p>
+          <img
+            src="{{ url_for('static', filename='Saved Pictures/images/qr.jpg') }}"
+            alt="QR Code ສຳລັບຊຳລະເງິນ"
+            width="260"
+            style="max-width: 100%; height: auto; border-radius: 12px;"
+          >
+          <p>ຊື່ບັນຊີ: <strong>KHUE XOUAMAIJANG MR</strong></p>
+        </div>
       {% endif %}
 
       <div class="order-id-box">
@@ -192,9 +234,23 @@
 
       <div class="detail-list">
         <div class="detail-row">
-          <span class="detail-label">ປຶ້ມທີ່ສັ່ງຊື້:</span>
+          <span class="detail-label">ສິນຄ້າ:</span>
           <span class="detail-val">{{ order['book_title'] }}</span>
         </div>
+        <div class="detail-row">
+          <span class="detail-label">ຮູບແບບ:</span>
+          <span class="detail-val">{{ 'ປຶ້ມເຫຼັ້ມ (ຮັບສາຂາ)' if fmt == 'book' else 'ໄຟລ໌ PDF' }}</span>
+        </div>
+        {% if fmt == 'book' %}
+        <div class="detail-row">
+          <span class="detail-label">ສາຂາຮັບປຶ້ມ:</span>
+          <span class="detail-val">{{ order['branch'] or 'ສາຂາອານຸສິດ' }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">ທີ່ຢູ່ / ລາຍລະອຽດ:</span>
+          <span class="detail-val">{{ order['address_detail'] or '-' }}</span>
+        </div>
+        {% endif %}
         <div class="detail-row">
           <span class="detail-label">ຍອດຊຳລະ:</span>
           <span class="detail-val" style="color: var(--primary);">{{ "{:,}".format(order['price']) }} LAK</span>
@@ -217,17 +273,35 @@
         {% endif %}
       </div>
 
-      {% if order['status'] == 'approved' %}
+      {% if messages %}
+      <div class="msg-box">
+        <h4>💬 ຂໍ້ຄວາມແຈ້ງເຕືອນຂອງລູກຄ້າ</h4>
+        {% for m in messages %}
+          <div class="msg-entry">
+            <div>{{ m['message'] }}</div>
+            <small style="color: #64748b;">{{ m['created_at'] }}</small>
+          </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if fmt == 'pdf' and order['status'] == 'approved' %}
         <a href="{{ url_for('download_pdf', order_id=order['id']) }}" class="btn-download">
           📥 ດາວໂຫຼດໄຟລ໌ PDF ({{ order['book_title'] }})
         </a>
       {% endif %}
 
-      <a href="{{ url_for('home') }}" class="btn-home">← ກັບໄປເລືອກຊື້ປຶ້ມເຫຼັ້ມອື່ນ</a>
+      <div>
+        <a href="{{ url_for('customer_messages', contact=order['contact']) }}" class="btn-inbox">
+          📨 ເບິ່ງຂໍ້ຄວາມແຈ້ງເຕືອນທັງໝົດຂອງຂ້ອຍ
+        </a>
+      </div>
+
+      <a href="{{ url_for('home') }}" class="btn-home">← ກັບໄປເລືອກຊື້ສິນຄ້າອື່ນ</a>
     </div>
   </main>
 
- <script>
+  <script>
     const copyBtn = document.getElementById('copyOrderBtn');
     if (copyBtn) {
       copyBtn.addEventListener('click', () => {
@@ -237,11 +311,13 @@
       });
     }
 
-    // ໂຫຼດໜ້າໃໝ່ອັດຕະໂນມັດທຸກ 10 ວິນາທີ ຖ້າສະຖານະຍັງບໍ່ທັນ approved
     const status = "{{ order['status'] }}";
-    if (status !== 'approved') {
+    const fmt = "{{ fmt }}";
+    if (fmt === 'pdf' && status !== 'approved') {
       setTimeout(() => {
         window.location.reload();
       }, 10000);
     }
   </script>
+</body>
+</html>

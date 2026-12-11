@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ຂໍ້ຄວາມແຈ້ງເຕືອນຂອງລູກຄ້າ - 中文书店</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .msg-container {
+      max-width: 720px;
+      margin: 36px auto;
+      padding: 0 20px;
+    }
+    .msg-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+    .search-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .search-row input {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+    }
+    .msg-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid #0d9488;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .msg-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="{{ url_for('home') }}" class="brand">
+        <span class="brand-icon">📚</span>
+        <div>
+          <span class="brand-name">中文书店</span>
+          <span class="brand-sub">ກ່ອງຂໍ້ຄວາມແຈ້ງເຕືອນລູກຄ້າ</span>
+        </div>
+      </a>
+      <a href="{{ url_for('home') }}" class="btn-admin">← ກັບໜ້າຮ້ານ</a>
+    </div>
+  </header>
+
+  <main class="msg-container">
+    <div class="msg-card">
+      <h2>💬 ຂໍ້ຄວາມແຈ້ງເຕືອນຂອງລູກຄ້າ</h2>
+      <p style="color: var(--text-muted); font-size: 14px;">ຄົ້ນຫາຂໍ້ຄວາມແຈ້ງເຕືອນການສັ່ງຊື້ປຶ້ມ ຫຼື ໄຟລ໌ PDF ຂອງທ່ານ</p>
+      <form method="GET" action="{{ url_for('customer_messages') }}" class="search-row">
+        <input type="text" name="contact" value="{{ contact }}" placeholder="ເບີໂທ / ຊ່ອງທາງຕິດຕໍ່...">
+        <input type="text" name="order_id" value="{{ order_id }}" placeholder="ລະຫັດອໍເດີ ເຊັ່ນ: A1B2C3D4">
+        <button type="submit" class="btn-buy">ຄົ້ນຫາ</button>
+      </form>
+    </div>
+
+    {% if messages %}
+      {% for m in messages %}
+      <div class="msg-item">
+        <div class="msg-meta">
+          <strong>ອໍເດີ #{{ m['order_id'] }}</strong> · ຕິດຕໍ່: {{ m['contact'] }} · {{ m['created_at'] }}
+        </div>
+        <div>{{ m['message'] }}</div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="msg-card" style="text-align: center; color: var(--text-muted);">
+        ຍັງບໍ່ມີຂໍ້ຄວາມແຈ້ງເຕືອນ.
+      </div>
+    {% endif %}
+  </main>
+</body>
+</html>

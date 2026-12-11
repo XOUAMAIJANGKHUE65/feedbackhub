@@ -1,9 +1,10 @@
+
 __pycache__/
 *.py[cod]
+.env
 .venv/
 venv/
-.env
-instance/
-orders.db
-private_files/
-slips/
+
+instance/orders.db
+instance/slips/
+instance/private_files/

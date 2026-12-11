@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Allow: /messages
+Disallow: /admin
+Disallow: /admin/
+Disallow: /login
+Disallow: /logout
+Disallow: /checkout
+Disallow: /order/
+Disallow: /download/
+Disallow: /slips/
+
+Sitemap: https://your-domain.com/sitemap.xml

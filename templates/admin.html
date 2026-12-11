@@ -42,6 +42,7 @@
       border-radius: 18px;
       overflow: hidden;
       box-shadow: var(--shadow-sm);
+      margin-bottom: 28px;
     }
     .table-header {
       padding: 18px 22px;
@@ -90,6 +91,31 @@
       background: #d1fae5;
       color: #065f46;
     }
+    .type-badge {
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-block;
+      margin-top: 4px;
+    }
+    .badge-pdf {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+    .badge-book {
+      background: #ffedd5;
+      color: #c2410c;
+    }
+    .branch-box {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #334155;
+      background: #f8fafc;
+      border-left: 3px solid #ea580c;
+      padding: 6px 10px;
+      border-radius: 6px;
+    }
     .btn-view-slip {
       background: #f1f5f9;
       border: 1px solid var(--border);
@@ -119,6 +145,25 @@
       text-decoration: none;
       font-weight: 700;
     }
+    .notif-list {
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .notif-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid #0d9488;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 14px;
+    }
+    .notif-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
   </style>
 </head>
 <body>
@@ -129,15 +174,18 @@
         <span class="brand-icon">⚙️</span>
         <div>
           <span class="brand-name">Admin Dashboard</span>
-          <span class="brand-sub">ລະບົບຈັດການຄຳສັ່ງຊື້ 中文书店</span>
+          <span class="brand-sub">ລະບົບຈັດການຄຳສັ່ງຊື້ 中文书店 (ສຳລັບລູກຄ້າລາວ)</span>
         </div>
       </a>
-      <a href="{{ url_for('home') }}" class="btn-admin">🏠 ໄປໜ້າຮ້ານ</a>
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <a href="{{ url_for('customer_messages') }}" class="btn-admin">💬 ຂໍ້ຄວາມລູກຄ້າ</a>
+        <a href="{{ url_for('home') }}" class="btn-admin">🏠 ໄປໜ້າຮ້ານ</a>
+        <a href="{{ url_for('admin_logout') }}" class="btn-admin">ອອກຈາກລະບົບ</a>
+      </div>
     </div>
   </header>
 
   <main class="container admin-main">
-    <!-- ສະຫຼຸບຍອດຂາຍ -->
     {% set total_orders = orders|length %}
     {% set pending_orders = orders|selectattr('status', 'equalto', 'pending')|list|length %}
     {% set approved_list = orders|selectattr('status', 'equalto', 'approved')|list %}
@@ -158,7 +206,6 @@
       </div>
     </div>
 
-    <!-- ຕາຕະລາງລາຍການສັ່ງຊື້ -->
     <div class="table-card">
       <div class="table-header">
         <h3>📋 ລາຍການສັ່ງຊື້ລ່າສຸດ</h3>
@@ -171,7 +218,7 @@
             <tr>
               <th>ລະຫັດ</th>
               <th>ລູກຄ້າ / ຕິດຕໍ່</th>
-              <th>ປຶ້ມທີ່ສັ່ງຊື້</th>
+              <th>ສິນຄ້າ / ສາຂາຮັບປຶ້ມ</th>
               <th>ລາຄາ</th>
               <th>ສະລິບໂອນເງິນ</th>
               <th>ສະຖານະ</th>
@@ -180,6 +227,7 @@
           </thead>
           <tbody>
             {% for order in orders %}
+            {% set fmt = order['item_format'] if 'item_format' in order.keys() and order['item_format'] else 'pdf' %}
             <tr>
               <td>
                 <a href="{{ url_for('order_status', order_id=order['id']) }}" target="_blank" class="btn-link-order">
@@ -190,11 +238,22 @@
                 <strong>{{ order['customer_name'] }}</strong><br>
                 <span style="font-size: 12px; color: var(--text-muted);">{{ order['contact'] }}</span>
               </td>
-              <td><strong>{{ order['book_title'] }}</strong></td>
+              <td>
+                <strong>{{ order['book_title'] }}</strong><br>
+                {% if fmt == 'book' %}
+                  <span class="type-badge badge-book">📚 ປຶ້ມເຫຼັ້ມ</span>
+                  <div class="branch-box">
+                    <strong>ສາຂາ:</strong> {{ order['branch'] or 'ສາຂາອານຸສິດ' }}<br>
+                    <strong>ທີ່ຢູ່/ລາຍລະອຽດ:</strong> {{ order['address_detail'] or '-' }}
+                  </div>
+                {% else %}
+                  <span class="type-badge badge-pdf">📄 ໄຟລ໌ PDF</span>
+                {% endif %}
+              </td>
               <td style="font-weight: 700;">{{ "{:,}".format(order['price']) }} LAK</td>
               <td>
                 {% if order['slip_filename'] %}
-                  <button type="button" class="btn-view-slip" 
+                  <button type="button" class="btn-view-slip"
                           data-slip="{{ url_for('view_slip', filename=order['slip_filename']) }}"
                           onclick="openSlipModal(this.dataset.slip)">
                     🖼️ ເບິ່ງສະລິບ
@@ -216,8 +275,6 @@
                     <button type="submit" class="btn-approve" data-id="{{ order['id'] }}">
                       ✅ ອະນຸມັດ
                     </button>
-                      ✅ ອະນຸມັດ
-                    </button>
                   </form>
                 {% else %}
                   <span style="font-size: 12px; color: var(--text-muted);">ສຳເລັດ</span>
@@ -235,9 +292,26 @@
         </table>
       </div>
     </div>
+
+    <div class="table-card">
+      <div class="table-header">
+        <h3>🔔 ຂໍ້ຄວາມແຈ້ງເຕືອນເຂົ້າຮ້ານ</h3>
+      </div>
+      <div class="notif-list">
+        {% if shop_notifications %}
+          {% for n in shop_notifications %}
+            <div class="notif-item">
+              <div class="notif-meta">ອໍເດີ #{{ n['order_id'] }} · {{ n['created_at'] }}</div>
+              <div>{{ n['message'] }}</div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p style="color: var(--text-muted); margin: 0;">ຍັງບໍ່ມີຂໍ້ຄວາມແຈ້ງເຕືອນເຂົ້າຮ້ານເທື່ອ.</p>
+        {% endif %}
+      </div>
+    </div>
   </main>
 
-  <!-- Modal ເບິ່ງຮູບສະລິບ -->
   <div class="modal-overlay" id="slipModal">
     <div class="modal-box" style="text-align: center;">
       <div class="modal-header">
@@ -249,7 +323,6 @@
   </div>
 
   <script>
-    // ຢືນຢັນກ່ອນກົດປຸ່ມ ອະນຸມັດ (ແກ້ບັນຫາຂີດສີແດງ)
     document.querySelectorAll('.btn-approve').forEach(btn => {
       btn.addEventListener('click', (e) => {
         const orderId = btn.dataset.id;
@@ -272,3 +345,5 @@
       if (e.target.id === 'slipModal') closeSlipModal();
     };
   </script>
+</body>
+</html>
